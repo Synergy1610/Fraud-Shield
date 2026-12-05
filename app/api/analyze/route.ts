@@ -3,15 +3,48 @@ import {
   AiUnavailableError,
   analyzeSubmission,
 } from "@/lib/ai/provider";
+import { MAX_REQUEST_BYTES } from "@/lib/constants";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { AnalyzeRequestSchema } from "@/lib/schemas";
+import { checkUrl, extractUrls } from "@/lib/url-checks";
 
 export const maxDuration = 30;
 
-function jsonError(status: number, code: string, message: string): Response {
-  return Response.json({ error: { code, message } }, { status });
+function jsonError(
+  status: number,
+  code: string,
+  message: string,
+  headers?: HeadersInit,
+): Response {
+  return Response.json({ error: { code, message } }, { status, headers });
 }
 
 export async function POST(request: Request) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientKey =
+    forwardedFor?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+
+  const rateLimit = checkRateLimit(clientKey);
+  if (!rateLimit.allowed) {
+    return jsonError(
+      429,
+      "RATE_LIMITED",
+      "Too many requests. Please wait a moment and try again.",
+      { "Retry-After": String(rateLimit.retryAfterSeconds) },
+    );
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
+    return jsonError(
+      413,
+      "TOO_LARGE",
+      "That submission is too large. Please paste a shorter message or link.",
+    );
+  }
+
   let body: unknown;
 
   try {
@@ -32,12 +65,13 @@ export async function POST(request: Request) {
   }
 
   try {
+    const urlChecks = extractUrls(parsed.data.text).map(checkUrl);
     const report = await analyzeSubmission({
       text: parsed.data.text,
-      urlChecks: [],
+      urlChecks,
     });
 
-    return Response.json({ report, urlChecks: [] });
+    return Response.json({ report, urlChecks });
   } catch (error) {
     if (error instanceof AiInvalidResponseError) {
       return jsonError(

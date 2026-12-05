@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { MAX_INPUT_CHARS, MAX_URLS } from "./constants";
 
-export const MAX_INPUT_CHARS = 5000;
-export const MAX_URLS = 10;
+export { MAX_INPUT_CHARS, MAX_URLS };
 
 export const RISK_LEVELS = ["low", "suspicious", "high"] as const;
 export const CONFIDENCE_LEVELS = ["low", "medium", "high"] as const;
