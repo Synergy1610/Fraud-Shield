@@ -107,14 +107,14 @@ Next.js API route  ── validates input
                    ── calls the configured AI provider through one adapter module
                    ── validates the response
                    ▼
-            DeepSeek / Groq / Gemini
+            Gemini / Groq
 ```
 
 - **TC1.** The AI call sits behind a single, separate module so the model or provider can be swapped without touching the rest of the app. *(user-confirmed)*
-- **TC1a.** Providers are tried in a key-driven chain: DeepSeek (temporary hackathon provider) → Groq (optional) → Gemini. A provider without a key is skipped, and at least one provider is required. Removing the DeepSeek key after the event needs no code change. *(user-confirmed)*
+- **TC1a.** Providers are tried in a key-driven chain: Gemini (primary) → Groq (optional fallback). A provider without a key is skipped, and at least one provider is required. *(user-confirmed)*
 - **TC2.** AI provider API keys are backend environment variables only. They are never shipped to the browser and never committed to the repository. *(user-confirmed)*
 - **TC3.** The PDF is generated in the browser from the report data; the server does not generate files. *(assumption)*
-- **TC4.** Deployment target: a host that runs Next.js server-side code, such as Vercel. *(suggestion — you'll confirm the platform on the day)*
+- **TC4.** Deployment target: a host that runs Next.js server-side code. The project is deployed on Vercel and on Google Cloud Run. *(user-confirmed)*
 - **TC5.** Avoid infrastructure beyond what is needed: no database, no auth, no extra services. *(user-confirmed)*
 
 ## 8. Security and privacy
