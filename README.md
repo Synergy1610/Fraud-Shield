@@ -31,6 +31,12 @@ npm run dev
 
 No test suite exists yet; use `npm run lint`, `npm run typecheck` and `npm run build`.
 
+## Deployment
+
+- Production: https://promptwars-quadai.vercel.app
+- Vercel project: `promptwars-quadai` (personal scope)
+- Deploys are manual (`npx vercel --prod`) until a GitHub login connection is added to the Vercel account for automatic deploys.
+
 ## Docs
 
 - `docs/PROJECT_SPEC.md` — product requirements
