@@ -3,7 +3,7 @@ import { AiInvalidResponseError, AiUnavailableError } from "./errors";
 import { SYSTEM_INSTRUCTION, buildPrompt } from "./prompt";
 
 const DEFAULT_MODEL = "llama-3.3-70b-versatile";
-const REQUEST_TIMEOUT_MS = 20_000;
+const REQUEST_TIMEOUT_MS = 15_000;
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 type GroqChatResponse = {

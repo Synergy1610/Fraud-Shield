@@ -104,22 +104,23 @@ Browser (form, report, PDF download)
             ▼
 Next.js API route  ── validates input
                    ── extracts URLs, runs rule-based checks
-                   ── calls Gemini through one adapter module
+                   ── calls the configured AI provider through one adapter module
                    ── validates the response
                    ▼
-            Google Gemini API
+            DeepSeek / Groq / Gemini
 ```
 
-- **TC1.** The Gemini call sits behind a single, separate module so the model or provider can be swapped without touching the rest of the app. *(user-confirmed)*
-- **TC2.** The Gemini API key is a backend environment variable only. It is never shipped to the browser and never committed to the repository. *(user-confirmed)*
+- **TC1.** The AI call sits behind a single, separate module so the model or provider can be swapped without touching the rest of the app. *(user-confirmed)*
+- **TC1a.** Providers are tried in a key-driven chain: DeepSeek (temporary hackathon provider) → Groq (optional) → Gemini. A provider without a key is skipped, and at least one provider is required. Removing the DeepSeek key after the event needs no code change. *(user-confirmed)*
+- **TC2.** AI provider API keys are backend environment variables only. They are never shipped to the browser and never committed to the repository. *(user-confirmed)*
 - **TC3.** The PDF is generated in the browser from the report data; the server does not generate files. *(assumption)*
 - **TC4.** Deployment target: a host that runs Next.js server-side code, such as Vercel. *(suggestion — you'll confirm the platform on the day)*
 - **TC5.** Avoid infrastructure beyond what is needed: no database, no auth, no extra services. *(user-confirmed)*
 
 ## 8. Security and privacy
 
-- **SP1.** The API key never reaches the frontend. *(user-confirmed)*
-- **SP2.** User-submitted content is sent to Gemini for analysis and is not stored by the app. *(user-confirmed)*
+- **SP1.** The API keys never reach the frontend. *(user-confirmed)*
+- **SP2.** User-submitted content is sent to the configured AI provider for analysis and is not stored by the app. *(user-confirmed)*
 - **SP3.** The site tells users, near the input, that their content goes to an AI service for analysis and is not saved. *(suggestion)*
 - **SP4.** The API route limits request size and rate to protect the API key from abuse. *(assumption)*
 - **SP5.** Users are advised not to submit their own passwords, card numbers, or OTPs. *(suggestion)*

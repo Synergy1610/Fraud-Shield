@@ -9,7 +9,7 @@ Implementation plan derived from `docs/PROJECT_SPEC.md`. The spec owns product d
 | Framework | Next.js (current stable, App Router) + React + TypeScript | One project, one deploy; server route keeps the API key off the client |
 | Styling | Tailwind CSS | Fast, consistent responsive UI |
 | Validation | zod | Validates the AI's JSON before it reaches the UI; also validates request input |
-| AI | Google Gemini via the official JS SDK (`@google/genai`) | Isolated behind `lib/ai/`; model ID comes from an env var; optional Groq fallback when `GROQ_API_KEY` is set |
+| AI | Key-driven provider chain: DeepSeek → Groq → Gemini | Isolated behind `lib/ai/`; providers without a key are skipped; DeepSeek is a temporary hackathon provider |
 | PDF | jsPDF | Generated in the browser from report data, never from a page screenshot |
 | Hosting | Vercel | Spec default; runs the Next.js server route |
 | Database / Auth | None | Spec: no storage, no accounts |
@@ -288,10 +288,14 @@ This is a solo build, so no two tasks edit concurrently. Files touched by more t
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | yes | Server-side Gemini access |
-| `GEMINI_MODEL` | no | Model ID override; defaults to a current fast Gemini model |
-| `GROQ_API_KEY` | no | Optional backup provider; enables failover when Gemini is unavailable |
+| `DEEPSEEK_API_KEY` | no | Temporary primary provider for the hackathon; remove after the event |
+| `DEEPSEEK_MODEL` | no | DeepSeek model override; defaults to `deepseek-flash` |
+| `GROQ_API_KEY` | no | Optional middle fallback provider |
 | `GROQ_MODEL` | no | Groq model override; defaults to `llama-3.3-70b-versatile` |
+| `GEMINI_API_KEY` | no | Last-resort fallback; free tier is 20 requests/day |
+| `GEMINI_MODEL` | no | Model ID override; defaults to `gemini-3.8-flash` |
+
+At least one provider key is required.
 
 **Run commands:** `npm run dev`; `npm run build`; `npm run start`.
 
@@ -306,7 +310,9 @@ This is a solo build, so no two tasks edit concurrently. Files touched by more t
 | Risk / assumption | Mitigation |
 |---|---|
 | Gemini key or model ID unavailable on the day | Verify before T-004; model configurable via env; typed error surfaces clearly |
-| Gemini outage or high-demand 503/504 | Optional Groq fallback behind `lib/ai/provider.ts`; reports still validated by the same zod schema |
+| Gemini outage or high-demand 503/504 | Key-driven fallback chain behind `lib/ai/provider.ts`; reports still validated by the same zod schema |
+| Gemini free-tier daily quota (20 requests/model/day) | DeepSeek primary during the hackathon; Groq and Gemini are optional fallbacks |
+| DeepSeek key must be removed after the event | Provider is skipped automatically when its key is absent; no code change needed |
 | Model returns malformed JSON | zod validation plus one retry, then a clear 422 |
 | Vercel function time limit | Keep prompts small; set an explicit `maxDuration` on the route |
 | jsPDF layout clipping long text | Generate from report data with wrapping; verify on a long sample and on mobile |
