@@ -8,7 +8,7 @@ import {
   buildPrompt,
 } from "./prompt";
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash";
 
 class GeminiProvider implements AnalysisProvider {
   async analyzeSubmission(input: AnalyzeInput): Promise<Report> {

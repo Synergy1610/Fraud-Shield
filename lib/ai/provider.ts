@@ -23,11 +23,11 @@ type Attempt = {
 function configuredAttempts(input: AnalyzeInput): Attempt[] {
   const attempts: Attempt[] = [];
 
-  if (process.env.DEEPSEEK_API_KEY?.trim()) {
+  if (process.env.GEMINI_API_KEY?.trim()) {
     attempts.push({
-      name: "DeepSeek",
+      name: "Gemini",
       run: async () =>
-        (await import("./deepseek")).deepSeekProvider.analyzeSubmission(input),
+        (await import("./gemini")).geminiProvider.analyzeSubmission(input),
     });
   }
 
@@ -36,14 +36,6 @@ function configuredAttempts(input: AnalyzeInput): Attempt[] {
       name: "Groq",
       run: async () =>
         (await import("./groq")).groqProvider.analyzeSubmission(input),
-    });
-  }
-
-  if (process.env.GEMINI_API_KEY?.trim()) {
-    attempts.push({
-      name: "Gemini",
-      run: async () =>
-        (await import("./gemini")).geminiProvider.analyzeSubmission(input),
     });
   }
 
