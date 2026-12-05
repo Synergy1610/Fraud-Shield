@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import {
   CONFIDENCE_LEVELS,
   RISK_LEVELS,
@@ -102,7 +102,15 @@ class GeminiProvider implements AnalysisProvider {
     }
 
     const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
-    const ai = new GoogleGenAI({ apiKey });
+    const ai = new GoogleGenAI({
+      apiKey,
+      // Fail fast instead of burning the function's whole budget on the SDK's
+      // default five-attempt retry loop.
+      httpOptions: {
+        timeout: 20_000,
+        retryOptions: { attempts: 1 },
+      },
+    });
 
     let invalidResponse: unknown = null;
 
@@ -110,6 +118,7 @@ class GeminiProvider implements AnalysisProvider {
       let text: string | undefined;
 
       try {
+        const startedAt = Date.now();
         const response = await ai.models.generateContent({
           model,
           contents: buildPrompt(input, attempt > 0),
@@ -118,10 +127,13 @@ class GeminiProvider implements AnalysisProvider {
             responseMimeType: "application/json",
             responseJsonSchema: RESPONSE_JSON_SCHEMA,
             temperature: 0.2,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           },
         });
         text = response.text;
+        console.info(`[analyze] Gemini responded in ${Date.now() - startedAt}ms`);
       } catch (error) {
+        console.error("[analyze] Gemini request failed", error);
         throw new AiUnavailableError(
           "The AI service could not complete the analysis.",
           { cause: error },

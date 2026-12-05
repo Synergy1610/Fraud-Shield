@@ -8,7 +8,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { AnalyzeRequestSchema } from "@/lib/schemas";
 import { checkUrl, extractUrls } from "@/lib/url-checks";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 function jsonError(
   status: number,
