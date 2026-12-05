@@ -9,7 +9,7 @@ Implementation plan derived from `docs/PROJECT_SPEC.md`. The spec owns product d
 | Framework | Next.js (current stable, App Router) + React + TypeScript | One project, one deploy; server route keeps the API key off the client |
 | Styling | Tailwind CSS | Fast, consistent responsive UI |
 | Validation | zod | Validates the AI's JSON before it reaches the UI; also validates request input |
-| AI | Google Gemini via the official JS SDK (`@google/genai`) | Isolated behind `lib/ai/`; model ID comes from an env var; REST fetch is the fallback if the SDK misbehaves |
+| AI | Google Gemini via the official JS SDK (`@google/genai`) | Isolated behind `lib/ai/`; model ID comes from an env var; optional Groq fallback when `GROQ_API_KEY` is set |
 | PDF | jsPDF | Generated in the browser from report data, never from a page screenshot |
 | Hosting | Vercel | Spec default; runs the Next.js server route |
 | Database / Auth | None | Spec: no storage, no accounts |
@@ -290,6 +290,8 @@ This is a solo build, so no two tasks edit concurrently. Files touched by more t
 |---|---|---|
 | `GEMINI_API_KEY` | yes | Server-side Gemini access |
 | `GEMINI_MODEL` | no | Model ID override; defaults to a current fast Gemini model |
+| `GROQ_API_KEY` | no | Optional backup provider; enables failover when Gemini is unavailable |
+| `GROQ_MODEL` | no | Groq model override; defaults to `llama-3.3-70b-versatile` |
 
 **Run commands:** `npm run dev`; `npm run build`; `npm run start`.
 
@@ -304,6 +306,7 @@ This is a solo build, so no two tasks edit concurrently. Files touched by more t
 | Risk / assumption | Mitigation |
 |---|---|
 | Gemini key or model ID unavailable on the day | Verify before T-004; model configurable via env; typed error surfaces clearly |
+| Gemini outage or high-demand 503/504 | Optional Groq fallback behind `lib/ai/provider.ts`; reports still validated by the same zod schema |
 | Model returns malformed JSON | zod validation plus one retry, then a clear 422 |
 | Vercel function time limit | Keep prompts small; set an explicit `maxDuration` on the route |
 | jsPDF layout clipping long text | Generate from report data with wrapping; verify on a long sample and on mobile |
