@@ -4,7 +4,7 @@
 
 Built for the **PromptWars X Quad AI** hackathon.
 
-[Live demo (Vercel)](https://promptwars-quadai.vercel.app) · [Live demo (Cloud Run)](https://fraud-shield-588012402311.asia-south1.run.app)
+> **Note:** the live demos were taken down after the hackathon. Run the app locally with the steps below.
 
 ![Fraud Shield home page](docs/screenshots/home-light.png)
 
