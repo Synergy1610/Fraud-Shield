@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light;
+  --paper: #f7f4ed;
+  --surface: #fffdf8;
+  --surface-2: #f1ece2;
+  --ink: #151a1e;
+  --muted: #66707a;
+  --rule: #dcd7cc;
+  --accent: #0f5f54;
+  --accent-ink: #ffffff;
+  --low: #2f6f4e;
+  --suspicious: #9a6a1f;
+  --high: #a6402f;
+  --illustration-bg: #f7f2e8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --paper: #0f1413;
+    --surface: #161d1b;
+    --surface-2: #1b2421;
+    --ink: #e9e6df;
+    --muted: #9aa39e;
+    --rule: #2a3330;
+    --accent: #4fb3a3;
+    --accent-ink: #06201c;
+    --low: #6fbf8f;
+    --suspicious: #d9a441;
+    --high: #e07a66;
+    --illustration-bg: #f7f2e8;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-low: var(--low);
+  --color-suspicious: var(--suspicious);
+  --color-high: var(--high);
+  --font-sans: var(--font-plex-sans);
+  --font-serif: var(--font-plex-serif);
+  --font-mono: var(--font-plex-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.risk-low {
+  border-color: var(--low);
+  background: color-mix(in srgb, var(--low) 9%, transparent);
+  color: var(--low);
+}
+
+.risk-suspicious {
+  border-color: var(--suspicious);
+  background: color-mix(in srgb, var(--suspicious) 10%, transparent);
+  color: var(--suspicious);
+}
+
+.risk-high {
+  border-color: var(--high);
+  background: color-mix(in srgb, var(--high) 9%, transparent);
+  color: var(--high);
+}
+
+.risk-border-low {
+  border-left-color: var(--low);
+}
+
+.risk-border-suspicious {
+  border-left-color: var(--suspicious);
+}
+
+.risk-border-high {
+  border-left-color: var(--high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import { ArrowRight, Languages, Lock, TriangleAlert } from "lucide-react";
 import { MAX_INPUT_CHARS } from "@/lib/constants";
 
 const EXAMPLES = [
@@ -38,59 +39,68 @@ export function SubmissionForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900"
+      className="rounded-lg border border-rule bg-surface p-4 shadow-sm"
     >
       <div className="flex flex-col gap-2">
-        <label
-          htmlFor="submission"
-          className="text-sm font-medium text-zinc-800 dark:text-zinc-200"
-        >
-          Paste a suspicious message or link
-        </label>
+        <div className="flex items-baseline justify-between gap-3">
+          <label
+            htmlFor="submission"
+            className="text-sm font-semibold text-ink"
+          >
+            Message or link
+          </label>
+          <span
+            aria-live="polite"
+            className={`font-mono text-[10px] uppercase tracking-[0.1em] ${
+              remaining < 500 ? "text-suspicious" : "text-muted"
+            }`}
+          >
+            {remaining.toLocaleString()} left
+          </span>
+        </div>
         <textarea
           id="submission"
           name="submission"
           value={text}
           onChange={(event) => onChange(event.target.value)}
-          rows={7}
+          rows={5}
           maxLength={MAX_INPUT_CHARS}
-          placeholder="Paste an SMS, WhatsApp message, email, or URL here…"
+          placeholder="Paste the SMS, email, WhatsApp message, or URL here…"
           aria-invalid={Boolean(error)}
           aria-describedby="submission-help submission-error"
-          className="w-full resize-y rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base leading-7 text-zinc-900 shadow-inner outline-none placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/25 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+          className="min-h-32 w-full resize-y rounded-md border border-rule bg-paper px-3.5 py-3 text-[15px] leading-7 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
         />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <span id="submission-help">
-            The analysis explains risk and uncertainty. It cannot prove a message is a scam.
-          </span>
-          <span aria-live="polite" className={remaining < 500 ? "font-medium text-amber-600" : ""}>
-            {remaining.toLocaleString()} characters left
-          </span>
-        </div>
+        <p id="submission-help" className="text-xs leading-5 text-muted">
+          Messages in any language are welcome. The report is written in English.
+        </p>
       </div>
 
-      <p
-        id="submission-error"
-        role="alert"
-        aria-live="assertive"
-        className={`rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950/50 dark:text-red-200 ${
-          error ? "" : "hidden"
-        }`}
-      >
-        {error}
-      </p>
+      {error ? (
+        <p
+          id="submission-error"
+          role="alert"
+          aria-live="assertive"
+          className="mt-3 flex items-start gap-2 rounded-md border border-high/30 bg-high/5 px-3 py-2 text-sm leading-5 text-high"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {error}
+        </p>
+      ) : (
+        <p id="submission-error" className="sr-only" aria-live="assertive" />
+      )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? "Analysing…" : "Analyse"}
+          {loading ? "Checking…" : "Check it"}
+          {!loading ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
             Try an example
           </span>
           {EXAMPLES.map((example) => (
@@ -98,7 +108,7 @@ export function SubmissionForm({
               key={example.label}
               type="button"
               onClick={() => onChange(example.text)}
-              className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-emerald-500 hover:text-emerald-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
+              className="rounded-full border border-rule px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-accent"
             >
               {example.label}
             </button>
@@ -106,12 +116,18 @@ export function SubmissionForm({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-zinc-100 pt-3 text-xs leading-5 text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-        <p>
-          Your text is sent to Google Gemini for analysis and is not stored by this app.
+      <div className="mt-4 flex flex-col gap-2 border-t border-rule pt-3 text-xs leading-5 text-muted">
+        <p className="flex items-start gap-2">
+          <Languages className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          Any language in, English report out.
         </p>
-        <p>
-          Please do not paste your own passwords, card numbers, or one-time passwords (OTPs).
+        <p className="flex items-start gap-2">
+          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          Sent to the AI provider for analysis; not stored by this app.
+        </p>
+        <p className="flex items-start gap-2">
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-suspicious" aria-hidden="true" />
+          Do not paste passwords, card numbers, or one-time passwords.
         </p>
       </div>
     </form>

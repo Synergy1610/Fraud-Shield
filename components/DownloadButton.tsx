@@ -1,5 +1,6 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { downloadReportPdf } from "@/lib/pdf";
 import type { Report, UrlCheck } from "@/lib/schemas";
 
@@ -13,8 +14,9 @@ export function DownloadButton({ report, urlChecks }: DownloadButtonProps) {
     <button
       type="button"
       onClick={() => downloadReportPdf({ report, urlChecks })}
-      className="inline-flex items-center justify-center rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-emerald-500 hover:text-emerald-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-emerald-500 dark:hover:text-emerald-300"
+      className="inline-flex min-h-9 items-center gap-2 rounded-md border border-rule bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent"
     >
+      <Download className="size-3.5" aria-hidden="true" />
       Download PDF
     </button>
   );
